@@ -1,0 +1,33 @@
+# --- Secrets and credentials ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials
+.aws/
+kubeconfig*
+
+# Private notes never land in this public repo.
+CLAUDE.md
+docs/private/
+*.private.md
+evidence/raw/
+
+# --- Editors / OS ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+.claude/
+
+# --- Node ---
+node_modules/
+coverage/
+dist/
+*.log
