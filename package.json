@@ -1,0 +1,16 @@
+{
+  "name": "loan-portal-applications-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Applications API of the synthetic loan-portal app: validates loan applications and submits them to loan-review.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "stub": "node stub/loan-review-stub.js",
+    "test": "node --test"
+  }
+}

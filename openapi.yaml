@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: loan-portal applications-api
+  version: 1.0.0
+  description: >-
+    Validates a loan application and submits it to loan-review. Called by `web` inside the
+    loan-portal namespace. No ingress; all data is synthetic. Phase 1 has no authentication
+    (network policy only).
+servers:
+  - url: http://applications-api.loan-portal.svc.cluster.local
+paths:
+  /v1/applications:
+    post:
+      summary: Submit a loan application
+      parameters:
+        - name: X-Request-Id
+          in: header
+          required: false
+          description: Letters, digits and dashes, up to 64 characters. Generated when missing; echoed in the response.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Application' }
+      responses:
+        '202':
+          description: Accepted by loan-review.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Accepted' }
+        '400':
+          description: The body is not valid JSON or fails validation.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: Body larger than 16 KiB.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '415':
+          description: Content-Type is not application/json.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '502':
+          description: loan-review answered, but not as agreed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: loan-review did not answer in time or could not be reached. Nothing is retried; submit again later.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /healthz:
+    get:
+      summary: Liveness
+      responses:
+        '200': { description: The process is running. }
+  /readyz:
+    get:
+      summary: Readiness (does not depend on loan-review)
+      responses:
+        '200': { description: Ready for traffic. }
+        '503': { description: Shutting down. }
+  /metrics:
+    get:
+      summary: Prometheus text format
+      responses:
+        '200': { description: Metrics. }
+components:
+  schemas:
+    Application:
+      type: object
+      required: [applicant, amount, termMonths, purpose]
+      properties:
+        applicant:
+          type: object
+          required: [name, email]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 100 }
+            email: { type: string, description: 'Only addresses on example.com are accepted (synthetic data).' }
+        amount: { type: integer, minimum: 1, maximum: 50000000, description: In cents. }
+        termMonths: { type: integer, minimum: 1, maximum: 360 }
+        purpose: { type: string, minLength: 1, maxLength: 200 }
+    Accepted:
+      type: object
+      required: [applicationId]
+      properties:
+        applicationId: { type: string, format: uuid }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
