@@ -5,14 +5,14 @@
 # The build stage runs on the builder's own CPU (BUILDPLATFORM). Its only RUN is a syntax check that
 # writes nothing, and the files it copies are text, so the same output goes into the amd64 and the
 # arm64 image and no arm64 emulation is needed.
-FROM --platform=$BUILDPLATFORM gcr.io/distroless/nodejs26-debian13@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS build
+FROM --platform=$BUILDPLATFORM gcr.io/distroless/nodejs26-debian13@sha256:351a33934f885827006929ac6195ad0b6dacd860f039285affa9ff7f23daa578 AS build
 WORKDIR /app
 COPY package.json ./
 COPY src ./src
 # distroless has no shell; node itself is the entrypoint, so check syntax with it.
 RUN ["/nodejs/bin/node", "--check", "src/server.js"]
 
-FROM gcr.io/distroless/nodejs26-debian13@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
+FROM gcr.io/distroless/nodejs26-debian13@sha256:351a33934f885827006929ac6195ad0b6dacd860f039285affa9ff7f23daa578
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /app /app
 # Numeric non-root user: Kubernetes can verify it without reading /etc/passwd.
