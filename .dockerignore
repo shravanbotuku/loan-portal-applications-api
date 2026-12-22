@@ -2,4 +2,9 @@
 .github
 node_modules
 test
+stub
 *.md
+Dockerfile
+.dockerignore
+scan
+scripts

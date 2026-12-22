@@ -31,3 +31,8 @@ node_modules/
 coverage/
 dist/
 *.log
+
+# CI scratch files
+scan/
+build-metadata.json
+describe-error.txt

@@ -2,7 +2,10 @@
 # code parses and gathers what the final image needs. Both stages are pinned by digest
 # (index digests: linux/amd64 and linux/arm64 resolve from the same line).
 # Node 26 (LTS, "Lithium") on a distroless Debian 13 base. Update digests with Dependabot.
-FROM gcr.io/distroless/nodejs26-debian13@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS build
+# The build stage runs on the builder's own CPU (BUILDPLATFORM). Its only RUN is a syntax check that
+# writes nothing, and the files it copies are text, so the same output goes into the amd64 and the
+# arm64 image and no arm64 emulation is needed.
+FROM --platform=$BUILDPLATFORM gcr.io/distroless/nodejs26-debian13@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS build
 WORKDIR /app
 COPY package.json ./
 COPY src ./src
