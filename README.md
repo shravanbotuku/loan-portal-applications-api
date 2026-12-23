@@ -1,6 +1,6 @@
 # loan-portal-applications-api
 
-> Work in progress. Phase 1 only: runs locally against a stub, no AWS. Nothing here is a measured result.
+> Work in progress. CI builds and pushes an image to ECR from `main`, but nothing has been deployed to a cluster. Locally it runs against a stub. Nothing here is a measured result.
 
 Applications API of the synthetic loan-portal application (Node.js, no npm dependencies). It checks a
 loan application and submits it to loan-review. All data is synthetic.
@@ -31,7 +31,7 @@ No ingress: only `web` (same namespace) calls this service, through the ClusterI
   to loan-review). Request bodies are never logged. Probe and metrics calls are not logged.
 - **Validation** accepts only emails on `example.com` (`ALLOWED_EMAIL_DOMAIN`), amounts in whole cents, and forwards only
   the known fields.
-- **Known limit:** phase 1 has no service-to-service authentication; network policy is the only control.
+- **Known limit:** there is no service-to-service authentication yet; network policy is the only control.
 
 ## Run it locally
 
@@ -78,4 +78,4 @@ The workflow is [.github/workflows/ci.yml](.github/workflows/ci.yml); the shared
 - **Pull request** (job `ci`): unit tests (inside the Dockerfile's pinned Node image), then the image is built for `linux/amd64` and `linux/arm64` and each is scanned with Trivy; any HIGH or CRITICAL finding that has a fix available fails the job (findings with no fix yet are ignored). Nothing is pushed and the job never logs in to AWS.
 - **Main** (job `release`, on push or a manual run): the same checks, then a login to AWS with GitHub OIDC (no stored keys), and a push of one multi-platform image to the ECR repository `loan-portal-applications-api` in us-east-1. If the tag already exists in ECR the job stops without pushing. The job summary shows the digest of the pushed image index.
 - **Tag**: `git-<full commit sha>`, one per commit and nothing else (no `latest`). Tags are immutable in ECR.
-- **Not done yet**: image signing, an SBOM, and writing the digest into the deploy repository. The workflow has not run in this repo yet.
+- **Not done yet**: image signing, an SBOM, and writing the digest into the deploy repository. The workflow has run on `main` and pushed an image to ECR; nothing has been deployed to a cluster.
